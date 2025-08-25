@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        *{
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+body{
+background: #f4f6f8;
+ color: #0f172a ;
+ min-height: 100vh;
+display: grid;
+place-items: center;
+}
+
+.group{
+   display: flex;
+   justify-content: space-between;
+   align-items: center;
+    gap: 20px;
+    font-size: 20px;
+    margin: 10px 0;
+    
+    
+}
+
+    
+.group .btn{
+    padding: 7px;
+    border-radius: 10px;
+    border: 1px solid #0f172a; 
+    cursor: pointer ;
+}
+
+.board{
+    width: 500px;
+    height: 700px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+      perspective: 1000px;
+}
+.card{
+    position: relative;
+    border-radius: 15px;
+    border: 1px solid;
+    background-color: #1E293B;
+     font-size: 30px;
+    color: #fff;
+    cursor: pointer;
+     display: flex;        
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+     transition: transform 0.6s;
+}
+.card .front , .card .back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+     border-radius: 15px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 40px;
+  cursor: pointer;
+  transition: transform 0.6s;
+
+}
+
+.card .front {
+  background: #1E293B;
+  color: #fff;
+}
+
+.card .back {
+  background: bisque;
+  color: #fff;
+  transform: rotateY(180deg);
+}
+.card.flipped {
+  transform: rotateY(180deg); 
+}
+
+.score {
+  display: none; 
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  padding: 20px 30px;
+  border-radius: 15px;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+  text-align: center;
+  width: 300px;
+  z-index: 1000;
+}
+
+.score h2 {
+  font-size: 24px;
+  margin-bottom: 15px;
+  color: #333;
+}
+
+.score p {
+  font-size: 18px;
+  margin: 10px 0;
+  color: #444;
+}
+
+.stars {
+  font-size: 24px;
+  color: gold;
+  letter-spacing: 3px;
+}
+
+.play-again {
+  margin-top: 15px;
+  padding: 10px 20px;
+  background: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition:  0.3s;
+}
+
+.play-again:hover {
+  background: #45a049;
+}
+
+
+
+    </style>
+</head>
+<body>
+    
+
+    <div class="container">
+        <div class="group">
+            <div class="time">Time:05:00</div>
+            <div class="moves">Moves: 0</div>
+            <button class="btn" type="button">Submit(End)</button>
+        </div>
+        
+        <section class="board">
+
+            <button class="card" type="button" data-value="1"><span class="front">?</span> <span class="back">🍎</span></button>
+            <button class="card" type="button" data-value="1"><span class="front">?</span> <span class="back">🍎</span></button>
+
+            <button class="card" type="button" data-value="2"><span class="front">?</span> <span class="back">🍌</span></button>
+            <button class="card" type="button" data-value="2"><span class="front">?</span> <span class="back">🍌</span></button>
+
+            <button class="card" type="button" data-value="3"><span class="front">?</span> <span class="back">🍇</span></button>
+            <button class="card" type="button" data-value="3"><span class="front">?</span> <span class="back">🍇</span></button>
+
+            <button class="card" type="button" data-value="4"><span class="front">?</span> <span class="back">🍓</span></button>
+            <button class="card" type="button" data-value="4"><span class="front">?</span> <span class="back">🍓</span></button>
+
+            <button class="card" type="button" data-value="5"><span class="front">?</span> <span class="back">🍒</span></button>
+            <button class="card" type="button" data-value="5"><span class="front">?</span> <span class="back">🍒</span></button>
+
+            <button class="card" type="button" data-value="6"><span class="front">?</span> <span class="back">🥝</span></button>
+            <button class="card" type="button" data-value="6"><span class="front">?</span> <span class="back">🥝</span></button>
+        </section>
+
+
+        <section class="score">
+            <h2>Result</h2>
+            <p>moves: <strong class="final-moves">0</strong></p>
+            <p class="stars">☆☆☆☆☆</p>
+            <button class="play-again" type="button">Play Again</button>
+        </section>
+    </div>
+
+ <script>
+    const cards = document.querySelectorAll(".card");
+    const movesCounter = document.querySelector(".moves");
+    const finalMoves = document.querySelector(".final-moves");
+    const timeDisplay = document.querySelector(".time");
+    const submitBtn = document.querySelector(".btn");
+    const playAgainBtn = document.querySelector(".play-again");
+
+    let firstCard = null;
+    let secondCard = null;
+    let moves = 0;
+
+    let timeLeft = 300;
+    let timer = setInterval(() => {
+      let minutes = Math.floor(timeLeft / 60);
+      let seconds = timeLeft % 60;
+      timeDisplay.textContent = `Time: ${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        endGame();
+      }
+      timeLeft--;
+    }, 1000);
+
+    cards.forEach(card => {
+      let randomPos = Math.floor(Math.random() * cards.length);
+      card.style.order = randomPos;
+
+      card.addEventListener("click", () => {
+        card.classList.add("flipped");
+
+        if (!firstCard) {
+          firstCard = card;
+        } else if (!secondCard && card !== firstCard) {
+          secondCard = card;
+          moves++;
+          movesCounter.textContent = `Moves: ${moves}`;
+          checkMatch();
+        }
+      });
+    });
+
+    function checkMatch() {
+      if (firstCard.dataset.value === secondCard.dataset.value) {
+        firstCard = null;
+        secondCard = null;
+      } else {
+        setTimeout(() => {
+          firstCard.classList.remove("flipped");
+          secondCard.classList.remove("flipped");
+          firstCard = null;
+          secondCard = null;
+        }, 1000);
+      }
+    }
+
+   function endGame() {
+  clearInterval(timer); 
+  const minMoves = 6; 
+  showResult(moves, minMoves);
+}
+
+    function showResult(moves, minMoves) {
+  const starsEl = document.querySelector(".stars");
+  let stars = 5;
+
+  if (moves > minMoves && moves <= minMoves + 2) {
+    stars = 4;
+  } else if (moves > minMoves + 2 && moves <= minMoves + 4) {
+    stars = 3;
+  } else if (moves > minMoves + 4 && moves <= minMoves + 6) {
+    stars = 2;
+  } else if (moves > minMoves + 6) {
+    stars = 1;
+  }
+
+  starsEl.textContent = "★".repeat(stars) + "☆".repeat(5 - stars);
+  document.querySelector(".final-moves").textContent = moves;
+  document.querySelector(".score").style.display = "block";
+}
+
+
+    submitBtn.addEventListener("click", endGame);
+
+    playAgainBtn.addEventListener("click", () => {
+      window.location.reload();
+    });
+  </script>
+
+
+
+
+
+</body>
+</html>
